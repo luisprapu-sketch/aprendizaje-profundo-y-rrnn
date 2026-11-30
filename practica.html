@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Práctica · Aprendizaje Profundo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{--bg:#f5f3ee;--card:#ffffff;--fg:#1d2330;--mut:#5b6475;--line:#dcd9d0;--soft:#efece4;--acc:#2f5fd0;--acc-t:#e6edfb;--good:#12805f;--good-t:#e2f4ee;--bad:#b83a26;--bad-t:#fbe9e5;--warn:#a65a05;--warn-t:#fcf1de;--ink-on:#fff;
+--sans:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--head:"Space Grotesk","Inter",system-ui,sans-serif;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171f;--card:#1d222d;--fg:#eceae4;--mut:#a3abbb;--line:#323a4a;--soft:#262c39;--acc:#7ea2ff;--acc-t:#233153;--good:#4fd0a5;--good-t:#143a30;--bad:#ff8d78;--bad-t:#44211b;--warn:#f0b35c;--warn-t:#41300f;--ink-on:#10131a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171f;--card:#1d222d;--fg:#eceae4;--mut:#a3abbb;--line:#323a4a;--soft:#262c39;--acc:#7ea2ff;--acc-t:#233153;--good:#4fd0a5;--good-t:#143a30;--bad:#ff8d78;--bad-t:#44211b;--warn:#f0b35c;--warn-t:#41300f;--ink-on:#10131a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.55;margin:0;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{max-width:760px;margin:0 auto}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
+button{font:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{font-size:22px;flex:1;min-width:0}
+.pill{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:13px;color:var(--mut);white-space:nowrap}
+.bar{height:10px;background:var(--soft);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:22px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .4s}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:9px 16px;font-weight:500}
+.btn:hover{border-color:var(--acc)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--ink-on)}
+.btn.g{background:var(--good);border-color:var(--good);color:var(--ink-on)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:5px 11px;font-size:14px}
+.intro{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:22px}
+.intro p{margin:.5em 0}
+.world{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.world.lock{opacity:.6}
+.world h3{font-size:18px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.world h3 small{font-family:var(--sans);font-weight:400;color:var(--mut);font-size:13px}
+.world p{margin:.3em 0 .8em;color:var(--mut);font-size:14px}
+.nodes{display:flex;flex-wrap:wrap;gap:8px}
+.node{width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--mut);font-weight:700;font-family:var(--head);display:flex;align-items:center;justify-content:center;position:relative}
+.node.open{border-color:var(--acc);background:var(--acc-t);color:var(--acc)}
+.node.done{border-color:var(--good);background:var(--good-t);color:var(--good)}
+.node.cur{box-shadow:0 0 0 3px var(--acc-t),0 0 0 5px var(--acc)}
+.node:disabled{cursor:not-allowed}
+.lv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.lvh .wtag{font-size:13px;color:var(--mut)}
+.lvh h2{font-size:24px;margin:2px 0 14px}
+.learn{background:var(--acc-t);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.learn b.l{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:3px}
+.learn p{margin:.35em 0}
+.goal{background:var(--warn-t);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:15px}
+.goal b{color:var(--warn)}
+.game{margin:6px 0 12px}
+.fb{border-radius:12px;padding:0;font-size:15px}
+.fb.ok,.fb.no,.fb.info{padding:12px 14px;margin-top:10px}
+.fb.ok{background:var(--good-t)}
+.fb.no{background:var(--bad-t)}
+.fb.info{background:var(--soft)}
+.fb b.t{display:block;margin-bottom:2px}
+.fb.ok b.t{color:var(--good)}.fb.no b.t{color:var(--bad)}
+.recap{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.recap ul{margin:.3em 0 0;padding-left:20px}
+.nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:16px}
+svg.pl{width:100%;height:auto;display:block;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+svg.pl text{fill:var(--mut);font-size:11px;font-family:var(--sans)}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;margin:10px 0}
+.ctl label{font-size:14px;color:var(--mut)}
+.ctl output{font-variant-numeric:tabular-nums;font-weight:600;min-width:54px;text-align:right}
+input[type=range]{width:100%;accent-color:var(--acc);min-width:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.read{font-size:14px;color:var(--mut);margin:6px 0}
+.read b{color:var(--fg)}
+.opts{display:grid;gap:8px;margin:10px 0}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:11px 14px}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.bad{border-color:var(--bad);background:var(--bad-t);text-decoration:line-through;opacity:.8}
+.opt.good{border-color:var(--good);background:var(--good-t)}
+.q{font-size:17px;margin:4px 0 6px}
+input.num{font:inherit;width:120px;padding:9px 11px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;font-variant-numeric:tabular-nums}
+input.num.good{border-color:var(--good);background:var(--good-t)}input.num.bad{border-color:var(--bad);background:var(--bad-t)}
+.fields{display:grid;gap:10px;margin:10px 0}
+.fields label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
+.fields label span{min-width:150px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:8px 12px;font-size:15px}
+.chip.used{opacity:.35}
+.seq{counter-reset:s;display:grid;gap:6px;margin:10px 0;min-height:30px}
+.seq div{counter-increment:s;background:var(--acc-t);border-radius:10px;padding:8px 12px}
+.seq div:before{content:counter(s) ". ";font-weight:700;color:var(--acc)}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:10px 0}
+.match .it{border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:9px 11px;text-align:left;font-size:14.5px}
+.match .it.sel{border-color:var(--acc);background:var(--acc-t)}
+.match .it.ok{border-color:var(--good);background:var(--good-t);cursor:default}
+.match .it.shake{border-color:var(--bad);background:var(--bad-t)}
+table.grid{border-collapse:collapse;margin:6px 0}
+table.grid td{width:34px;height:30px;text-align:center;font-size:13px;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.gs{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.gs figure{margin:0}.gs figcaption{font-size:12px;color:var(--mut);margin-bottom:3px}
+.end{text-align:center;padding:30px 18px}
+.end h2{font-size:28px;margin-bottom:8px}
+.foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:18px;font-size:13px;color:var(--mut)}
+.foot button{background:none;border:none;color:var(--mut);text-decoration:underline;padding:0;font-size:13px}
+@media (max-width:520px){.match{grid-template-columns:1fr}.fields label span{min-width:100%}.lv{padding:16px}.ctl{grid-template-columns:1fr auto}.ctl label{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>.sn{position:sticky;top:0;z-index:50;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:#1c2230;font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}.sn a{color:#d9dff0;text-decoration:none;padding:7px 12px;border-radius:99px}.sn a:hover{background:#2c3550}.sn a.on{background:#fff;color:#1c2230}.sn b{color:#fff;margin-right:8px;font-weight:600}@media print{.sn{display:none}}</style><nav class="sn" aria-label="Navegación"><b>Aprendizaje profundo</b><a href="index.html">Inicio</a><a href="teoria.html">Teoría</a><a href="practica.html" aria-current="page" class="on">Práctica</a></nav>
+<div class="app" id="app"></div>
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)};
+var fmt=function(v,d){d=d==null?2:d;return (Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toString().replace('.',',')};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var KEY='aprende-jugando-v1';
+var S={done:{},cur:null};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.done)S.done=o.done}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({done:S.done}))}catch(e){}}
+var shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a};
+
+/* ---------- gráficos SVG ---------- */
+function Plot(w,h,xr,yr,o){o=o||{};var p={l:30,r:12,t:10,b:22};
+  var sx=function(x){return p.l+(x-xr[0])/(xr[1]-xr[0])*(w-p.l-p.r)};
+  var sy=function(y){return h-p.b-(y-yr[0])/(yr[1]-yr[0])*(h-p.t-p.b)};
+  var s='';
+  function axes(){var a='';a+='<line x1="'+p.l+'" y1="'+sy(Math.max(yr[0],Math.min(0,yr[1])))+'" x2="'+(w-p.r)+'" y2="'+sy(Math.max(yr[0],Math.min(0,yr[1])))+'" stroke="var(--line)"/>';
+    a+='<line x1="'+sx(Math.max(xr[0],Math.min(0,xr[1])))+'" y1="'+p.t+'" x2="'+sx(Math.max(xr[0],Math.min(0,xr[1])))+'" y2="'+(h-p.b)+'" stroke="var(--line)"/>';
+    var nx=o.xt||[];nx.forEach(function(v){a+='<text x="'+sx(v)+'" y="'+(h-6)+'" text-anchor="middle">'+v+'</text>'});
+    var ny=o.yt||[];ny.forEach(function(v){a+='<text x="'+(p.l-4)+'" y="'+(sy(v)+4)+'" text-anchor="end">'+v+'</text>'});
+    return a}
+  return {sx:sx,sy:sy,w:w,h:h,
+    fn:function(f,col,n){n=n||160;var d='';for(var i=0;i<=n;i++){var x=xr[0]+(xr[1]-xr[0])*i/n,y=f(x);d+=(i?'L':'M')+sx(x).toFixed(1)+' '+sy(clamp(y,yr[0]-2000,yr[1]+2000)).toFixed(1)}return '<path d="'+d+'" fill="none" stroke="'+(col||'var(--acc)')+'" stroke-width="2.2"/>'},
+    dot:function(x,y,c,r){return '<circle cx="'+sx(x).toFixed(1)+'" cy="'+sy(y).toFixed(1)+'" r="'+(r||5)+'" fill="'+(c||'var(--bad)')+'" stroke="var(--card)" stroke-width="1.5"/>'},
+    line:function(x1,y1,x2,y2,c,wd,dash){return '<line x1="'+sx(x1).toFixed(1)+'" y1="'+sy(y1).toFixed(1)+'" x2="'+sx(x2).toFixed(1)+'" y2="'+sy(y2).toFixed(1)+'" stroke="'+(c||'var(--fg)')+'" stroke-width="'+(wd||1.5)+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>'},
+    text:function(x,y,t,a,c){return '<text x="'+sx(x).toFixed(1)+'" y="'+sy(y).toFixed(1)+'" text-anchor="'+(a||'middle')+'"'+(c?' style="fill:'+c+'"':'')+'>'+t+'</text>'},
+    path:function(pts,c){var d=pts.map(function(q,i){return (i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)}).join('');return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="1.6" stroke-dasharray="4 3"/>'},
+    ell:function(rx,ry,c){return '<ellipse cx="'+sx(0).toFixed(1)+'" cy="'+sy(0).toFixed(1)+'" rx="'+(rx*(w-p.l-p.r)/(xr[1]-xr[0])).toFixed(1)+'" ry="'+(ry*(h-p.t-p.b)/(yr[1]-yr[0])).toFixed(1)+'" fill="none" stroke="'+(c||'var(--line)')+'"/>'},
+    svg:function(inner){return '<svg class="pl" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+(o.label||'gráfico')+'">'+axes()+inner+'</svg>'}};
+}
+function runGD(df,x0,a,n){var p=[x0],x=x0;for(var i=0;i<n;i++){x=x-a*df(x);p.push(x)}return p}
+function ctl(id,label,min,max,step,val,d){return '<label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'o">'+fmt(val,d==null?2:d)+'</output>'}
+function bind(el,id,d,cb){var r=$('#'+id,el),o=$('#'+id+'o',el);r.addEventListener('input',function(){o.textContent=fmt(+r.value,d==null?2:d);cb()});return function(){return +r.value}}
+
+/* ---------- tipos de nivel ---------- */
+var T={};
+// opción múltiple
+T.mc=function(el,L,C){
+  el.innerHTML='<p class="q">'+L.q+'</p><div class="opts"></div>';
+  var box=$('.opts',el);var order=L.keep?L.opts.map(function(_,i){return i}):shuffle(L.opts.map(function(_,i){return i}));
+  order.forEach(function(i){var b=document.createElement('button');b.className='opt';b.type='button';b.innerHTML=L.opts[i];
+    b.onclick=function(){if(i===L.ans){b.classList.add('good');box.querySelectorAll('.opt').forEach(function(x){x.disabled=true});C.pass()}else{b.classList.add('bad');b.disabled=true;C.fail(L.hint)}};
+    box.appendChild(b)});
+};
+// número
+T.num=function(el,L,C){
+  el.innerHTML='<p class="q">'+L.q+'</p><div class="row"><input class="num" inputmode="decimal" autocomplete="off" aria-label="Tu respuesta"> '+(L.unit?'<span>'+L.unit+'</span>':'')+'<button class="btn p" type="button">Comprobar</button></div>';
+  var inp=$('input',el),go=$('button',el);
+  function chk(){var v=parseFloat(inp.value.replace(',','.'));if(isNaN(v)){C.info('Escribe un número (puedes usar coma o punto).');return}
+    if(Math.abs(v-L.ans)<=(L.tol==null?0.0001:L.tol)){inp.className='num good';inp.readOnly=true;go.disabled=true;C.pass()}else{inp.className='num bad';C.fail(L.hint)}}
+  go.onclick=chk;inp.addEventListener('keydown',function(e){if(e.key==='Enter')chk()});
+};
+// varios números
+T.multi=function(el,L,C){
+  el.innerHTML='<p class="q">'+L.q+'</p><div class="fields">'+L.f.map(function(f,i){return '<label><span>'+f.l+'</span><input class="num" data-i="'+i+'" inputmode="decimal" autocomplete="off"></label>'}).join('')+'</div><button class="btn p" type="button">Comprobar</button>';
+  var ins=el.querySelectorAll('input');
+  $('button',el).onclick=function(){var all=true,empty=false;ins.forEach(function(inp,i){var v=parseFloat(inp.value.replace(',','.'));if(isNaN(v)){empty=true;return}
+      var ok=Math.abs(v-L.f[i].a)<=(L.f[i].tol||0.0001);inp.className='num '+(ok?'good':'bad');if(!ok)all=false});
+    if(empty){C.info('Rellena todas las casillas.');return}
+    if(all){ins.forEach(function(i){i.readOnly=true});$('button',el).disabled=true;C.pass()}else C.fail(L.hint)};
+};
+// ordenar
+T.order=function(el,L,C){
+  el.innerHTML='<p class="q">'+L.q+'</p><div class="chips"></div><div class="seq" aria-label="Tu orden"></div><div class="row"><button class="btn sm" type="button">Borrar último</button></div>';
+  var chips=$('.chips',el),seq=$('.seq',el),got=[];
+  shuffle(L.items.map(function(t,i){return i})).forEach(function(i){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=L.items[i];
+    b.onclick=function(){if(b.classList.contains('used'))return;got.push(i);b.classList.add('used');draw();if(got.length===L.items.length)verify()};b.dataset.i=i;chips.appendChild(b)});
+  function draw(){seq.innerHTML=got.map(function(i){return '<div>'+L.items[i]+'</div>'}).join('')}
+  $('button.sm',el).onclick=function(){var i=got.pop();if(i!=null){chips.querySelector('[data-i="'+i+'"]').classList.remove('used');draw()}};
+  function verify(){var ok=got.every(function(v,k){return v===k});if(ok){chips.querySelectorAll('button').forEach(function(b){b.disabled=true});C.pass()}else{var first=got.findIndex(function(v,k){return v!==k});C.fail(L.hint+' (Empieza a fallar en el paso '+(first+1)+'.)');got.forEach(function(i){chips.querySelector('[data-i="'+i+'"]').classList.remove('used')});got=[];draw()}}
+};
+// emparejar
+T.match=function(el,L,C){
+  var left=L.p.map(function(x,i){return {t:x[0],i:i}}),right=shuffle(L.p.map(function(x,i){return {t:x[1],i:i}}));
+  el.innerHTML='<div class="match"></div>';var m=$('.match',el),sel=null,okn=0,mistakes=0;
+  var cells=[];left.forEach(function(l,k){var a=document.createElement('button');a.type='button';a.className='it';a.textContent=l.t;a.dataset.i=l.i;a.dataset.side='l';cells.push(a);var r=right[k];var b=document.createElement('button');b.type='button';b.className='it';b.textContent=r.t;b.dataset.i=r.i;b.dataset.side='r';cells.push(b)});
+  cells.forEach(function(c){m.appendChild(c);c.onclick=function(){if(c.classList.contains('ok'))return;
+    if(!sel||sel.dataset.side===c.dataset.side){if(sel)sel.classList.remove('sel');sel=c;c.classList.add('sel');return}
+    var a=sel;sel.classList.remove('sel');sel=null;
+    if(a.dataset.i===c.dataset.i){a.classList.add('ok');c.classList.add('ok');okn++;if(okn===L.p.length)C.pass(mistakes?'Con '+mistakes+' fallo'+(mistakes>1?'s':'')+'. ¡Repite luego para dejarlo sin errores!':'')}
+    else{mistakes++;a.classList.add('shake');c.classList.add('shake');C.fail(L.hint);setTimeout(function(){a.classList.remove('shake');c.classList.remove('shake')},600)}}});
+};
+// caminar cuesta abajo
+T.walk=function(el,L,C){
+  var x=-4.5,moves=0,pl=Plot(400,210,[-5,5],[-2,26],{xt:[-4,-2,0,2,4],label:'parábola'});
+  el.innerHTML='<div id="ch"></div><div class="read" id="rd"></div><div class="row"><button class="btn" id="l" type="button">← Paso a la izquierda</button><button class="btn" id="r" type="button">Paso a la derecha →</button></div>';
+  function draw(){var sl=2*x;$('#ch',el).innerHTML=pl.svg(pl.fn(function(t){return t*t})+pl.dot(x,x*x,'var(--bad)',7)+pl.line(x-1,x*x-sl,x+1,x*x+sl,'var(--warn)',2));
+    $('#rd',el).innerHTML='Estás en <b>x = '+fmt(x,1)+'</b>. Pendiente (inclinación de la línea naranja): <b>'+fmt(sl,1)+'</b> → el suelo '+(sl<0?'<b>baja hacia la derecha</b>':sl>0?'<b>baja hacia la izquierda</b>':'es plano')+'. Pasos: '+moves}
+  function mv(d){var sl=2*x;var down=(d>0&&sl<0)||(d<0&&sl>0);x=Math.round((x+d)*10)/10;moves++;draw();
+    if(Math.abs(x)<=0.5){$('#l',el).disabled=$('#r',el).disabled=true;C.pass('Llegaste en '+moves+' pasos.')}else if(!down)C.fail(L.hint);else C.clear()}
+  $('#l',el).onclick=function(){mv(-1)};$('#r',el).onclick=function(){mv(1)};draw();
+};
+// elegir learning rate
+T.lr=function(el,L,C){
+  var pl=Plot(400,220,[-6,6],[-2,38],{xt:[-5,0,5],label:'descenso en parábola'});
+  el.innerHTML='<div id="ch"></div><div class="ctl">'+ctl('a','α (learning rate)',0.01,1.2,0.01,0.05)+'</div><div class="read" id="rd"></div><button class="btn p" id="go" type="button">Lanzar 8 pasos desde x = 5</button>';
+  var A=bind(el,'a',2,function(){});
+  function draw(a,run){var s=pl.fn(function(t){return t*t});if(run){var p=runGD(function(x){return 2*x},5,a,8);var pts=p.map(function(x){return [clamp(x,-6,6),clamp(x*x,-2,38)]});s+=pl.path(pts,'var(--warn)');pts.forEach(function(q,i){s+=pl.dot(q[0],q[1],i===0?'var(--acc)':'var(--bad)',i===8?6:4)})}else s+=pl.dot(5,25,'var(--acc)',6);$('#ch',el).innerHTML=pl.svg(s)}
+  draw(0,false);
+  $('#go',el).onclick=function(){var a=A(),p=runGD(function(x){return 2*x},5,a,8),f=p[8];draw(a,true);
+    $('#rd',el).innerHTML='Con α = <b>'+fmt(a)+'</b> terminas en x = <b>'+(Math.abs(f)>1e4?'∞ (se dispara)':fmt(f,3))+'</b>.';
+    if(Math.abs(f)<0.5)C.pass();else if(Math.abs(f)>5)C.fail('¡Diverge! Cada paso se pasa tanto que acabas más lejos. '+L.hint);else C.fail('Aún queda lejos del 0 tras 8 pasos. '+L.hint2)};
+};
+// mínimo local: elegir punto de partida
+T.local=function(el,L,C){
+  var f=function(x){return x*x+20*Math.sin(x)},df=function(x){return 2*x+20*Math.cos(x)};
+  var pl=Plot(400,230,[-10,10],[-26,100],{xt:[-8,-4,0,4,8],label:'función con varios valles'});
+  el.innerHTML='<div id="ch"></div><div class="ctl">'+ctl('x0','Punto de partida x₀',-9.5,9.5,0.1,7,1)+'</div><div class="read" id="rd"></div><button class="btn p" id="go" type="button">Lanzar el descenso (60 pasos, α = 0,04)</button>';
+  var X=bind(el,'x0',1,function(){draw(null)});
+  function draw(p){var s=pl.fn(f,'var(--acc)',300);if(p){var pts=p.map(function(x){return [x,f(x)]});s+=pl.path(pts,'var(--warn)');s+=pl.dot(p[p.length-1],f(p[p.length-1]),'var(--bad)',6)}s+=pl.dot(X(),f(X()),'var(--good)',6);$('#ch',el).innerHTML=pl.svg(s)}
+  draw(null);
+  $('#go',el).onclick=function(){var p=runGD(df,X(),0.04,60),e=p[60],v=f(e);draw(p);
+    $('#rd',el).innerHTML='Terminas en x = <b>'+fmt(e,2)+'</b> con f = <b>'+fmt(v,1)+'</b>.';
+    if(v<-15)C.pass();else C.fail(L.hint)};
+};
+// varias variables
+T.bowl=function(el,L,C){
+  var pl=Plot(400,260,[-5,5],[-3.5,3.5],{xt:[-4,0,4],yt:[-2,2],label:'curvas de nivel'});
+  el.innerHTML='<div id="ch"></div><div class="ctl">'+ctl('a','α (learning rate)',0.01,0.5,0.01,0.3)+'</div><div class="read" id="rd"></div><button class="btn p" id="go" type="button">Lanzar 20 pasos desde (4; 3)</button>';
+  var A=bind(el,'a',2,function(){});
+  function draw(p){var s='';[1,4,9,16,25].forEach(function(c){s+=pl.ell(Math.sqrt(c),Math.sqrt(c)/2)});s+=pl.dot(0,0,'var(--good)',5);if(p){s+=pl.path(p.map(function(q){return [clamp(q[0],-5,5),clamp(q[1],-3.5,3.5)]}),'var(--warn)');s+=pl.dot(clamp(p[p.length-1][0],-5,5),clamp(p[p.length-1][1],-3.5,3.5),'var(--bad)',6)}s+=pl.dot(4,3,'var(--acc)',6);$('#ch',el).innerHTML=pl.svg(s)}
+  draw(null);
+  $('#go',el).onclick=function(){var a=A(),x=4,y=3,p=[[x,y]];for(var i=0;i<20;i++){var gx=2*x,gy=8*y;x-=a*gx;y-=a*gy;p.push([x,y])}draw(p);var d=Math.sqrt(x*x+y*y);
+    $('#rd',el).innerHTML='Distancia final al mínimo: <b>'+(d>1e3?'enorme (diverge)':fmt(d,3))+'</b>. Factor por paso en x: <b>'+fmt(Math.abs(1-2*a),2)+'</b>, en y: <b>'+fmt(Math.abs(1-8*a),2)+'</b> (menor que 1 = converge).';
+    if(d<0.1)C.pass();else if(Math.abs(1-8*a)>=1)C.fail('En la dirección y (la más empinada) el paso es demasiado grande: diverge. '+L.hint);else C.fail('Es seguro, pero tan lento que en 20 pasos no llegas. '+L.hint2)};
+};
+// ajustar recta
+T.fit=function(el,L,C){
+  var D=[[0,0.2],[1,0.5],[2,2.8]],pl=Plot(400,230,[-0.4,2.6],[-1,4],{xt:[0,1,2],yt:[0,2,4],label:'tres puntos y una recta'});
+  el.innerHTML='<div id="ch"></div><div class="ctl">'+ctl('w','w (pendiente)',-1,3,0.05,0.5)+ctl('b','b (altura en x = 0)',-1,1.5,0.05,1)+'</div><div class="read" id="rd"></div><button class="btn p" id="go" type="button">Comprobar</button>';
+  var W=bind(el,'w',2,draw),B=bind(el,'b',2,draw);
+  function sse(){var w=W(),b=B(),s=0;D.forEach(function(d){var e=d[1]-(w*d[0]+b);s+=e*e});return s}
+  function draw(){var w=W(),b=B(),s=pl.line(-0.4,w*-0.4+b,2.6,w*2.6+b,'var(--acc)',2.5);D.forEach(function(d){var y=w*d[0]+b;s+=pl.line(d[0],d[1],d[0],y,'var(--bad)',1.5,'3 3')+pl.dot(d[0],d[1],'var(--fg)',5)});$('#ch',el).innerHTML=pl.svg(s);
+    $('#rd',el).innerHTML='Error total (SSE) = <b>'+fmt(sse(),3)+'</b>. Las líneas rojas son los errores; el SSE es la suma de sus cuadrados.'}
+  draw();$('#go',el).onclick=function(){if(sse()<=0.8)C.pass('SSE = '+fmt(sse(),2)+'. (El mejor posible es 0,67, con w = 1,3 y b = −0,13.)');else C.fail(L.hint)};
+};
+// sigmoide
+T.sig=function(el,L,C){
+  var s=function(z){return 1/(1+Math.exp(-z))},pl=Plot(400,220,[-6,6],[-0.1,1.1],{xt:[-4,-2,0,2,4],yt:[0,0.5,1],label:'sigmoide'});
+  el.innerHTML='<div id="ch"></div><div class="ctl">'+ctl('z','z (puntuación)',-6,6,0.1,0,1)+'</div><div class="read" id="rd"></div><button class="btn p" id="go" type="button">Comprobar</button>';
+  var Z=bind(el,'z',1,draw);
+  function draw(){var z=Z();$('#ch',el).innerHTML=pl.svg(pl.line(-6,0.5,6,0.5,'var(--line)',1,'4 3')+pl.fn(s,'var(--acc)')+pl.dot(z,s(z),'var(--bad)',7));$('#rd',el).innerHTML='z = <b>'+fmt(z,1)+'</b> → probabilidad σ(z) = <b>'+fmt(s(z)*100,1)+' %</b>'}
+  draw();$('#go',el).onclick=function(){var p=s(Z());if(p>=0.86&&p<=0.90)C.pass();else C.fail(p<0.86?'Te quedas corto: sube z.':'Te pasas: baja z.')};
+};
+// separar clases
+T.sep=function(el,L,C){
+  var s=function(z){return 1/(1+Math.exp(-z))},P=[[1,0],[2,0],[3,0],[4,1],[5,1],[6,1]],pl=Plot(400,170,[0,7],[-0.25,1.25],{xt:[1,2,3,4,5,6],yt:[0,1],label:'puntos en una línea'});
+  el.innerHTML='<div id="ch"></div><div class="ctl">'+ctl('w','w (inclinación)',0,5,0.1,0.5,1)+ctl('b','b (desplazamiento)',-25,0,0.1,0,1)+'</div><div class="read" id="rd"></div><button class="btn p" id="go" type="button">Comprobar</button>';
+  var W=bind(el,'w',1,draw),B=bind(el,'b',1,draw);
+  function stats(){var w=W(),b=B(),L2=0,ok=0;P.forEach(function(d){var p=s(w*d[0]+b);L2+=-Math.log(d[1]?p:1-p);if((p>=0.5)===!!d[1])ok++});return {loss:L2/P.length,ok:ok}}
+  function draw(){var w=W(),b=B(),st=stats();var s2=pl.fn(function(x){return s(w*x+b)},'var(--acc)');if(w>0)s2+=pl.line(-b/w,-0.2,-b/w,1.2,'var(--warn)',1.5,'4 3');P.forEach(function(d){s2+=pl.dot(d[0],d[1],d[1]?'var(--good)':'var(--bad)',6)});$('#ch',el).innerHTML=pl.svg(s2);
+    $('#rd',el).innerHTML='Aciertos: <b>'+st.ok+' de 6</b> · BCE media = <b>'+fmt(st.loss,3)+'</b>'+(w>0?' · frontera en x = <b>'+fmt(-b/w,1)+'</b> (línea naranja)':'')}
+  draw();$('#go',el).onclick=function(){var st=stats();if(st.ok===6&&st.loss<0.2)C.pass();else if(st.ok<6)C.fail(L.hint);else C.fail('Clasificas bien, pero con poca seguridad (BCE ≥ 0,2). '+L.hint2)};
+};
+// detectar borde
+T.edge=function(el,L,C){
+  var img=[];for(var r=0;r<6;r++){img.push([0,0,0,9,9,9])}
+  var F={'Suavizado':[[1,1,1],[1,1,1],[1,1,1]].map(function(r){return r.map(function(v){return v/9})}),'Borde vertical':[[-1,0,1],[-1,0,1],[-1,0,1]],'Borde horizontal':[[-1,-1,-1],[0,0,0],[1,1,1]]};
+  el.innerHTML='<div class="gs"><figure><figcaption>Imagen (6×6): oscuro | claro</figcaption><div id="im"></div></figure><figure><figcaption>Resultado del filtro (4×4)</figcaption><div id="out"></div></figure></div><div class="chips" id="fs"></div><div class="read" id="rd">Pulsa un filtro para probarlo.</div>';
+  function tbl(m,sc){return '<table class="grid">'+m.map(function(r){return '<tr>'+r.map(function(v){var a=Math.min(1,Math.abs(v)/sc);return '<td style="background:rgba(47,95,208,'+(a*0.75).toFixed(2)+');color:'+(a>0.5?'#fff':'inherit')+'">'+fmt(v,1)+'</td>'}).join('')+'</tr>'}).join('')+'</table>'}
+  $('#im',el).innerHTML=tbl(img,9);
+  Object.keys(F).forEach(function(k){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=k;b.onclick=function(){var K=F[k],o=[];for(var i=0;i<4;i++){o.push([]);for(var j=0;j<4;j++){var s=0;for(var a=0;a<3;a++)for(var c=0;c<3;c++)s+=img[i+a][j+c]*K[a][c];o[i].push(s)}}
+    $('#out',el).innerHTML=tbl(o,27);var mx=Math.max.apply(null,o.map(function(r){return Math.max.apply(null,r.map(Math.abs))}));
+    if(k==='Borde vertical'){$('#rd',el).innerHTML='<b>'+k+'</b>: las columnas 2 y 3 se iluminan justo donde pasa de oscuro a claro.';C.pass()}
+    else if(k==='Suavizado'){$('#rd',el).innerHTML='<b>'+k+'</b>: solo promedia; no resalta dónde está el borde.';C.fail(L.hint)}
+    else{$('#rd',el).innerHTML='<b>'+k+'</b>: todo es 0 (máximo '+fmt(mx,0)+'). Compara filas de arriba con abajo, y aquí son iguales.';C.fail(L.hint)}};$('#fs',el).appendChild(b)});
+};
+
+/* ---------- niveles ---------- */
+var W=[];
+W.push({n:'Descenso por gradiente',cap:'Capítulo 1',d:'La idea que mueve todo el curso: bajar la montaña con pasos pequeños.',recap:['El gradiente (la pendiente) apunta cuesta arriba: se resta para bajar.','Regla: x ← x − α·f′(x). α es el learning rate, el tamaño del paso.','α pequeño = lento; α grande = se pasa y diverge.','El descenso baja por el valle donde empiezas: puede quedarse en un mínimo local.','Con varias variables, el α máximo lo marca la dirección más empinada.'],L:[
+{t:'Baja la montaña',type:'walk',learn:'<p>Imagina que la <b>pérdida</b> es una montaña y tú estás en una ladera con los ojos vendados. Para bajar solo necesitas saber <b>hacia dónde baja el suelo</b>. Ese dato es la <b>pendiente</b> (derivada).</p><p>Si la pendiente es negativa, el suelo baja hacia la derecha; si es positiva, hacia la izquierda.</p>',goal:'Llega al valle (x entre −0,5 y 0,5) leyendo la pendiente en cada paso.',hint:'Fíjate: la pendiente dice hacia qué lado baja el suelo. Ve hacia ese lado.'},
+{t:'La fórmula del paso',type:'num',learn:'<p>El descenso por gradiente es una sola regla que se repite:</p><p><b>x_nuevo = x − α · f′(x)</b></p><p>Resta la pendiente (por eso bajas) y α decide cuánto de grande es el paso.</p>',goal:'Calcula el primer paso.',q:'Para f(x) = x² (donde f′(x) = 2x), empiezas en x = −5 con α = 0,1. ¿Cuánto vale x después de <b>un</b> paso?',ans:-4,tol:0.001,hint:'f′(−5) = 2·(−5) = −10. Entonces x₁ = −5 − 0,1·(−10) = −5 + 1.'},
+{t:'Elige el learning rate',type:'lr',learn:'<p>El <b>learning rate α</b> es el tamaño de tu paso. Con la parábola x², cada paso multiplica tu posición por |1 − 2α|.</p><p>Si ese número es menor que 1, te acercas al 0; si es mayor que 1, ¡cada salto te lleva más lejos!</p>',goal:'Elige un α con el que, en 8 pasos desde x = 5, termines a menos de 0,5 del mínimo.',hint:'Prueba un α intermedio (entre 0,15 y 0,8): ni tan grande que se pase, ni tan pequeño que no avance.',hint2:'Sube α: con valores pequeños el paso es tan corto que 8 pasos no bastan.'},
+{t:'Cuidado con los valles',type:'local',learn:'<p>Una función puede tener <b>varios valles</b>. El descenso solo mira la pendiente a sus pies, así que baja por <b>el valle donde empiezas</b>, aunque no sea el más profundo. Eso es un <b>mínimo local</b>.</p>',goal:'Mueve el punto de partida para que el descenso llegue al valle más profundo (f menor que −15).',hint:'El valle más profundo está cerca de x ≈ −1,5. Empieza en una zona desde la que bajar te lleve allí.'},
+{t:'Varias variables',type:'bowl',learn:'<p>Con muchos botones (variables), el gradiente tiene una pendiente por botón. Aquí f(x, y) = x² + 4y²: es más empinada en y que en x.</p><p>Un único α sirve para todas las direcciones, así que <b>debe ser lo bastante pequeño para la más empinada</b>.</p>',goal:'Elige un α que llegue al centro (distancia menor que 0,1) en 20 pasos.',hint:'En y el factor es |1 − 8α|: tiene que ser menor que 1, así que α < 0,25.',hint2:'Sube α un poco para ir más rápido, sin pasarte de 0,25.'}
+]});
+W.push({n:'Diferenciación automática',cap:'Capítulo 2',d:'Cómo el ordenador calcula la pendiente de modelos enormes él solo.',recap:['Regla de la cadena: las razones locales se multiplican.','Forward: calcular de la entrada a la salida. Backward: derivadas de la salida a la entrada.','loss.backward() rellena .grad; los gradientes se acumulan si no los pones a cero.','Receta de entrenamiento: zero_grad → forward → pérdida → backward → step.'],L:[
+{t:'Pasada hacia delante',type:'multi',learn:'<p>Un modelo grande es una <b>cadena de operaciones sencillas</b>. Autodiff las apunta en un grafo. Primero se recorre de entrada a salida (<b>forward</b>) calculando cada valor.</p><p>Ejemplo: y = (x² − 4)³ + 2, que se descompone en <b>t = x²</b>, <b>u = t − 4</b>, <b>z = u³</b>, <b>y = z + 2</b>.</p>',goal:'Calcula cada paso con x = 1.',q:'Con x = 1, ¿cuánto vale cada variable?',f:[{l:'t = x²',a:1},{l:'u = t − 4',a:-3},{l:'z = u³',a:-27},{l:'y = z + 2',a:-25}],hint:'Ve en orden: t = 1² = 1; u = 1 − 4 = −3; z = (−3)³ = −27; y = −27 + 2 = −25.'},
+{t:'Pasada hacia atrás',type:'multi',learn:'<p><b>Regla de la cadena:</b> si el primer engranaje da 2 vueltas por vuelta, el segundo 3 por cada una del primero, el último gira 2·3 = 6. <b>Las razones locales se multiplican</b>.</p><p>En <b>backward</b> se calcula la derivada local de cada caja y se multiplican yendo de la salida hacia la entrada.</p>',goal:'Con x = 1 (u = −3), calcula derivadas locales y la total.',q:'Derivadas locales en x = 1 y derivada total dy/dx:',f:[{l:'dz/du = 3u²',a:27},{l:'dt/dx = 2x',a:2},{l:'dy/dx = (dz/du)·(du/dt)·(dt/dx)·1  (du/dt = 1)',a:54}],hint:'dz/du = 3·(−3)² = 27; dt/dx = 2·1 = 2; la total es 27·1·2 = 54.'},
+{t:'¿Qué guarda .grad?',type:'num',learn:'<p>En PyTorch, <code>x = torch.tensor(3., requires_grad=True)</code> avisa de que quieres la derivada respecto de x. Tras <code>loss.backward()</code>, la derivada queda en <code>x.grad</code>.</p>',goal:'Predice el valor de x.grad.',q:'Si x = 3 e y = x², tras llamar a <code>y.backward()</code> una vez, ¿cuánto vale <code>x.grad</code>?',ans:6,hint:'La derivada de x² es 2x. Con x = 3: 2·3.'},
+{t:'El truco de zero_grad',type:'num',learn:'<p>PyTorch <b>acumula</b> (suma) los gradientes cada vez que llamas a <code>backward()</code>. Por eso en cada iteración se llama a <code>optimizer.zero_grad()</code> antes: si no, mezclas gradientes de pasos distintos.</p>',goal:'Predice el valor acumulado.',q:'x = 3, y = x². Llamas a <code>y.backward()</code> y, <b>sin poner a cero</b>, vuelves a calcular y = x² y a llamar a <code>y.backward()</code>. ¿Cuánto vale <code>x.grad</code>?',ans:12,hint:'La primera vez deja 6. La segunda no sustituye: suma otros 6.'},
+{t:'Ordena el bucle',type:'order',learn:'<p>Todo entrenamiento en PyTorch repite los mismos cinco pasos. Los vas a ver en cada práctica.</p>',goal:'Pon los pasos en el orden correcto.',q:'Ordena el bucle de entrenamiento de un lote:',items:['optimizer.zero_grad()  — poner gradientes a cero','salida = modelo(x)  — forward','loss = pérdida(salida, y)  — medir el error','loss.backward()  — calcular gradientes','optimizer.step()  — actualizar parámetros'],hint:'Primero se limpian los gradientes, luego se predice, se mide el error, se derivan y, por último, se actualiza.'}
+]});
+W.push({n:'Regresión lineal',cap:'Capítulo 3',d:'Ajustar una recta a datos: modelo, pérdida y descenso.',recap:['Modelo: y = w·x + b. Parámetros: w y b.','SSE = suma de errores al cuadrado; castiga mucho los errores grandes.','La derivada de la SSE es «error × entrada», sumada sobre los datos.','En una parábola, el descenso converge si α < 2/curvatura.'],L:[
+{t:'Ajusta la recta',type:'fit',learn:'<p><b>Regresión lineal:</b> el modelo es una recta <b>y = w·x + b</b>. Los «botones» son w (inclinación) y b (altura). La <b>pérdida SSE</b> suma los cuadrados de los errores (las líneas rojas): cuanto menor, mejor ajuste.</p>',goal:'Mueve w y b hasta que el SSE sea menor o igual que 0,8.',hint:'Los puntos suben despacio y luego dan un salto. Prueba w cerca de 1,3 y b cerca de 0.'},
+{t:'Calcula la SSE',type:'num',learn:'<p>Para cada dato: <b>error = real − predicho</b>. Se eleva al cuadrado (así no se cancelan positivos y negativos) y se suman todos.</p>',goal:'Calcula la SSE a mano.',q:'Datos (x; real): (0; 0,2), (1; 0,5), (2; 2,8). Modelo con w = 2 y b = 0 (predice 0, 2 y 4). ¿Cuánto vale la SSE?',ans:3.73,tol:0.01,hint:'Errores: 0,2−0 = 0,2; 0,5−2 = −1,5; 2,8−4 = −1,2. Al cuadrado: 0,04 + 2,25 + 1,44.'},
+{t:'SSE o L1',type:'mc',learn:'<p>Hay otras formas de medir el error. La <b>L1</b> suma los errores en valor absoluto; la <b>SSE (L2)</b> los eleva al cuadrado. Elevar al cuadrado hace que <b>un error doble pese cuatro veces más</b>.</p>',goal:'Elige la respuesta correcta.',q:'Un dato raro se aleja mucho de la recta (un <i>outlier</i>). ¿Qué pérdida «sufre» más por él?',opts:['La SSE (cuadrática)','La L1 (valor absoluto)','Las dos igual'],ans:0,hint:'Un error de 10 pesa 100 en la SSE, pero solo 10 en la L1.'},
+{t:'Hacia dónde mover w',type:'num',learn:'<p>La derivada de la SSE respecto de w es <b>−2 · Σ x·(real − predicho)</b>: «error × entrada», sumada sobre todos los datos. Si es positiva, w debe <b>bajar</b>.</p>',goal:'Calcula el gradiente respecto de w.',q:'Mismos datos y w = 2, b = 0. Errores (real − predicho): 0,2; −1,5; −1,2 para x = 0, 1, 2. ¿Cuánto vale ∂SSE/∂w = −2·Σ x·error?',ans:7.8,tol:0.01,hint:'Σ x·error = 0·0,2 + 1·(−1,5) + 2·(−1,2) = −3,9. Multiplica por −2.'},
+{t:'¿Qué α se dispara?',type:'mc',learn:'<p>Si la pérdida tiene <b>curvatura</b> c (lo empinada que es la parábola), el descenso converge solo si <b>α &lt; 2/c</b>. Con α = 1/c llegas al mínimo en un paso.</p>',goal:'Elige el α que diverge.',q:'Con b fijo, la SSE de este problema tiene curvatura 10 en w. ¿Con cuál de estos α el descenso <b>diverge</b>?',opts:['α = 0,05','α = 0,10','α = 0,15','α = 0,25'],ans:3,keep:true,hint:'El límite es 2/10 = 0,2. Diverge el que lo supera.'}
+]});
+W.push({n:'Clasificación binaria',cap:'Capítulo 4',d:'De un número a una probabilidad: sigmoide, BCE y frontera.',recap:['La sigmoide convierte cualquier z en una probabilidad entre 0 y 1: σ(z) = 1/(1+e^−z).','BCE: −ln(prob. de la clase correcta). Castiga muchísimo estar seguro y equivocarse.','Umbral p ⇒ frontera en z = ln(p/(1−p)); con p = 0,5, z = 0.','El gradiente de la BCE respecto de z es y − t.'],L:[
+{t:'La sigmoide',type:'sig',learn:'<p>En clasificación el modelo calcula una puntuación <b>z</b> y la <b>sigmoide</b> la convierte en una <b>probabilidad</b>: <b>σ(z) = 1/(1 + e^−z)</b>. Con z = 0 sale 50 %; con z muy grande, casi 100 %; con z muy negativa, casi 0 %.</p>',goal:'Mueve z hasta que la probabilidad sea del 88 % (entre 86 % y 90 %).',hint:''},
+{t:'Estar seguro y fallar',type:'mc',learn:'<p>La pérdida <b>BCE</b> es <b>−ln(probabilidad que diste a la clase correcta)</b>. Ejemplos: p = 0,99 → 0,01; p = 0,51 → 0,67; p = 0,01 → 4,6.</p>',goal:'Elige la respuesta correcta.',q:'La clase real es 1. ¿Qué predicción recibe <b>más</b> pérdida BCE?',opts:['Dices 0,99 (acertando con seguridad)','Dices 0,51 (acertando por poco)','Dices 0,01 (fallando con total seguridad)'],ans:2,hint:'La BCE crece muchísimo cuando le diste casi 0 a la clase correcta: −ln(0,01) ≈ 4,6.'},
+{t:'Fija el umbral',type:'num',learn:'<p>Por defecto, decides clase 1 si p ≥ 0,5, es decir z ≥ 0. Si quieres ser más exigente (p ≥ 0,8), la frontera pasa a <b>z = ln(p / (1 − p))</b>.</p>',goal:'Calcula el umbral sobre z.',q:'Quieres decidir «clase 1» solo si p ≥ 0,8. ¿A qué valor de z corresponde? (ln 4 = 1,386)',ans:1.386,tol:0.02,hint:'z = ln(0,8 / 0,2) = ln 4.'},
+{t:'Separa las clases',type:'sep',learn:'<p>Con una variable, el modelo es <b>σ(w·x + b)</b>. La <b>frontera</b> está donde z = 0, es decir en <b>x = −b/w</b>. Una w grande hace la transición brusca (más segura).</p>',goal:'Separa los puntos rojos (clase 0) de los verdes (clase 1): 6 aciertos y BCE media menor que 0,2.',hint:'La frontera debe quedar entre x = 3 y x = 4: −b/w ≈ 3,5.',hint2:'Aumenta w (y ajusta b para mantener la frontera en 3,5) para ganar seguridad.'},
+{t:'El gradiente de la BCE',type:'num',learn:'<p>Con sigmoide y BCE, la derivada respecto de z es sorprendentemente simple: <b>∂BCE/∂z = y − t</b> (predicción menos objetivo). Es el mismo patrón que en regresión.</p>',goal:'Calcula el gradiente.',q:'El modelo predice y = 0,9 pero la clase real es t = 0. ¿Cuánto vale ∂BCE/∂z?',ans:0.9,tol:0.001,hint:'y − t = 0,9 − 0.'}
+]});
+W.push({n:'PyTorch',cap:'Capítulo 5',d:'Las piezas con las que se escribe cualquier entrenamiento.',recap:['Dataset (qué datos) → DataLoader (en lotes) → Module (modelo) → Optimizer (cómo actualizar).','El bucle: zero_grad, forward, pérdida, backward, step.','Las capas en una lista deben ir en nn.ModuleList para que parameters() las vea.','CrossEntropyLoss ya incluye softmax: se le dan logits.'],L:[
+{t:'Las piezas',type:'match',learn:'<p>PyTorch separa el trabajo en piezas con una tarea cada una. Conocerlas te permite leer cualquier código de entrenamiento.</p>',goal:'Empareja cada pieza con su función.',p:[['Dataset','Define qué datos hay y cómo sacar uno'],['DataLoader','Sirve los datos en lotes y barajados'],['nn.Module','Contiene las capas y sus parámetros'],['Optimizer','Actualiza los parámetros con el gradiente'],['Función de pérdida','Mide cuánto se equivoca el modelo']],hint:'Piensa en la tarea de cada una: datos, lotes, modelo, actualización, error.'},
+{t:'El bucle, de memoria',type:'order',learn:'<p>Ya lo viste en el mundo 2. Ahora repítelo con los nombres del cuaderno: es el esqueleto de todas las prácticas.</p>',goal:'Ordena el bucle de entrenamiento.',q:'Ordena un paso de entrenamiento:',items:['optimizer.zero_grad()','pred = model(x)','loss = loss_fn(pred, y)','loss.backward()','optimizer.step()'],hint:'Limpiar, predecir, medir error, derivar, actualizar.'},
+{t:'Capas en una lista',type:'mc',learn:'<p><code>model.parameters()</code> solo encuentra las capas que PyTorch <b>registra</b>. Una lista normal de Python no registra nada.</p>',goal:'Elige la respuesta correcta.',q:'Guardas varias capas en una lista para recorrerlas. ¿Qué debes usar para que <code>parameters()</code> las encuentre?',opts:['<code>nn.ModuleList</code>','Una lista de Python vale','<code>detach()</code>','<code>eval()</code>'],ans:0,hint:'Existe un contenedor especial que sí las registra.'},
+{t:'Tu propio Dataset',type:'mc',learn:'<p>Un <code>Dataset</code> propio hereda de <code>torch.utils.data.Dataset</code> y le dice a PyTorch cuántos datos hay y cómo obtener el dato número i.</p>',goal:'Elige la respuesta correcta.',q:'Un <code>Dataset</code> propio debe implementar…',opts:['<code>__len__</code> y <code>__getitem__</code>','<code>forward</code> y <code>backward</code>','<code>step</code> y <code>zero_grad</code>','<code>train</code> y <code>eval</code>'],ans:0,hint:'Una cuenta cuántos hay y la otra devuelve el elemento i.'},
+{t:'Logits, no probabilidades',type:'mc',learn:'<p><code>nn.CrossEntropyLoss</code> ya aplica el <b>softmax</b> por dentro. Por eso la última capa de la red da <b>logits</b> (puntuaciones sin normalizar).</p>',goal:'Elige la respuesta correcta.',q:'¿Qué debe recibir <code>nn.CrossEntropyLoss</code>?',opts:['Logits (salida sin softmax)','Probabilidades ya pasadas por softmax','Las etiquetas en formato texto'],ans:0,hint:'Si le das probabilidades, aplicas softmax dos veces y aprende peor.'}
+]});
+W.push({n:'Redes totalmente conectadas',cap:'Capítulo 6',d:'Apilar capas con activaciones y entrenarlas bien en MNIST.',recap:['Una capa = lineal (W, b) + activación.','Sigmoide y tanh saturan; ReLU = max(0, z).','Softmax convierte logits en probabilidades que suman 1.','Sigmoide en muchas capas: el gradiente se desvanece. Residual y batch norm ayudan.','Sobreajuste: muy bien en entrenamiento, mal en test; el dropout (solo al entrenar) lo combate.'],L:[
+{t:'ReLU',type:'mc',learn:'<p>Una red es lo que ya sabes (lineal) <b>apilado varias veces</b>. Entre capa y capa hay una <b>activación</b> que «tuerce» la salida; sin ella apilar capas sería inútil. La más usada es <b>ReLU = max(0, z)</b>: los negativos pasan a 0.</p>',goal:'Elige la respuesta correcta.',q:'Aplicas ReLU al vector (1, −2, 3). ¿Qué sale?',opts:['(1, 0, 3)','(1, 2, 3)','(0, 0, 0)','(1, −2, 3)'],ans:0,keep:true,hint:'ReLU deja pasar lo positivo y pone a 0 lo negativo.'},
+{t:'Activaciones',type:'match',learn:'<p><b>Saturar</b> es aplanarse en los extremos: ahí la derivada es casi 0 y la red apenas aprende.</p>',goal:'Empareja cada activación con su rasgo.',p:[['Sigmoide','Va de 0 a 1 y satura en los extremos'],['tanh','Va de −1 a 1 y también satura'],['ReLU','max(0, z): no satura en positivo']],hint:'Sigmoide: salida entre 0 y 1. tanh: entre −1 y 1. ReLU: la de «max».'},
+{t:'Cuenta los parámetros',type:'num',learn:'<p>Una capa lineal con <b>n</b> entradas y <b>m</b> salidas tiene <b>n·m pesos + m sesgos</b>. MNIST son imágenes de 28×28 = 784 números y 10 clases.</p>',goal:'Cuenta los parámetros de la red entera.',q:'Red 784 → 32 → 10 (dos capas lineales). ¿Cuántos parámetros entrenables tiene en total?',ans:25450,tol:0.5,hint:'Capa 1: 784·32 + 32 = 25 120. Capa 2: 32·10 + 10 = 330. Suma.'},
+{t:'Softmax',type:'num',learn:'<p>La última capa da <b>logits</b>. El <b>softmax</b> los vuelve probabilidades que suman 1: <b>p_c = e^(z_c) / Σ e^(z_j)</b>. Gana la mayor.</p>',goal:'Calcula la probabilidad de la primera clase.',q:'Logits (2, 1, 0): e² = 7,39; e¹ = 2,72; e⁰ = 1. ¿Qué probabilidad recibe la primera clase? (da el número entre 0 y 1)',ans:0.665,tol:0.01,hint:'Suma total = 7,39 + 2,72 + 1 = 11,11. Divide 7,39 entre 11,11.'},
+{t:'Red profunda atascada',type:'mc',learn:'<p>La derivada de la sigmoide vale como mucho 0,25. En cada capa el gradiente se multiplica por ese número, así que con muchas capas se <b>desvanece</b>. Un <b>atajo residual</b> (sumar la entrada a la salida del bloque) deja pasar la señal.</p>',goal:'Elige la respuesta correcta.',q:'Una red de 10 capas con pérdida ≈ 2,30 que no baja (10 % en MNIST). ¿Qué la arregló en el curso?',opts:['Añadir conexiones residuales','Entrenar el doble de épocas sin cambiar nada','Quitar el optimizador'],ans:0,hint:'Busca el truco que da un «atajo» al gradiente.'},
+{t:'Sobreajuste',type:'mc',learn:'<p>Si te aprendes los exámenes de memoria, sacas 10 en los vistos y fallas los nuevos. En una red, es el <b>sobreajuste</b>: precisión altísima en entrenamiento y mucho peor en test. En CIFAR-10, las redes totalmente conectadas llegan solo al 52–60 % en test.</p>',goal:'Elige la respuesta correcta.',q:'Una red saca 100 % en entrenamiento y 56 % en test. ¿Qué pasa?',opts:['Sobreajuste: memoriza pero no generaliza','Subajuste: le falta capacidad','Va perfecta: el test no importa'],ans:0,hint:'Mucha diferencia entre entrenamiento y test es la señal.'}
+]});
+W.push({n:'Redes convolucionales',cap:'Capítulo 7',d:'Ver formas: filtros que recorren la imagen y la ResNet-18.',recap:['Una convolución desliza un filtro: multiplicar casilla a casilla y sumar.','Tamaño de salida: ⌊(n + 2p − k)/s⌋ + 1.','Parámetros de una convolución: k² · C_ent · C_sal (+ sesgos).','Filtros que suman 0 dan 0 en zonas lisas (detectan bordes).','ResNet-18: 1 conv + 16 convs en bloques residuales + 1 lineal.'],L:[
+{t:'Un filtro a mano',type:'num',learn:'<p>Una <b>convolución</b> desliza un filtro pequeño por la imagen: en cada posición se <b>multiplica casilla a casilla y se suma</b>. Así detecta patrones locales (bordes, esquinas) sin mirar todo a la vez.</p><p>Imagen 3×3: filas (1 2 0), (0 1 3), (2 1 0). Filtro 2×2: filas (1 0), (−1 1).</p>',goal:'Calcula la salida en la parte superior derecha.',q:'El filtro cubre las casillas 2, 0 (fila 1) y 1, 3 (fila 2). ¿Cuánto vale la suma de productos?',ans:4,hint:'2·1 + 0·0 + 1·(−1) + 3·1 = 2 + 0 − 1 + 3.'},
+{t:'Tamaño de salida',type:'num',learn:'<p>Con entrada de tamaño <b>n</b>, filtro <b>k</b>, paso (stride) <b>s</b> y relleno (padding) <b>p</b>, la salida mide <b>⌊(n + 2p − k)/s⌋ + 1</b>.</p>',goal:'Calcula el tamaño de salida.',q:'Entrada de 32×32, filtro 3×3, paso 2, relleno 1. ¿Cuánto mide el lado de la salida?',ans:16,hint:'(32 + 2 − 3)/2 = 15,5 → parte entera 15; luego +1.'},
+{t:'Parámetros de una conv',type:'num',learn:'<p>Cada filtro tiene k×k pesos por cada canal de entrada, y hay un filtro por cada canal de salida: <b>k² · C_ent · C_sal</b> (sin contar sesgos). ¡El tamaño de la imagen no influye!</p>',goal:'Cuenta los pesos.',q:'Convolución con filtro 3×3, 64 canales de entrada y 128 de salida. ¿Cuántos pesos tiene (sin sesgos)?',ans:73728,hint:'9 · 64 · 128.'},
+{t:'Caza el borde',type:'edge',learn:'<p>Los filtros que suman 0 (como Sobel) dan <b>0 en zonas lisas</b> y valores grandes donde hay un cambio. Según cómo estén los pesos, detectan bordes verticales u horizontales.</p>',goal:'Encuentra el filtro que detecta el borde vertical entre la zona oscura y la clara.',hint:'Busca el filtro que compara columna izquierda con derecha: pesos −1 a un lado y +1 al otro.'},
+{t:'¿Por qué 18 capas?',type:'mc',learn:'<p>La <b>ResNet-18</b> está hecha de bloques residuales: dos convoluciones con batch norm más un atajo que suma la entrada. Su nombre cuenta solo las capas con pesos «principales».</p>',goal:'Elige la respuesta correcta.',q:'La ResNet-18 tiene 18 capas porque cuenta…',opts:['1 conv inicial + 16 convs de los bloques + 1 lineal final','todas las convoluciones, incluidas las 1×1 de los atajos','18 bloques residuales','las capas de batch norm'],ans:0,keep:true,hint:'Los atajos 1×1 y la batch norm no cuentan en el nombre.'},
+{t:'CNN frente a densa',type:'mc',learn:'<p>En CIFAR-10 las redes totalmente conectadas se quedan en el 52–60 % porque tratan la imagen como una fila de números. Las convolucionales usan <b>el mismo filtro en toda la imagen</b> y miran vecindades; además se suele usar <b>aumento de datos</b> (versiones distintas de cada foto en cada época).</p>',goal:'Elige la respuesta correcta.',q:'¿Por qué una red convolucional rinde mejor en imágenes?',opts:['Comparte filtros y aprovecha que los píxeles cercanos están relacionados','Tiene siempre más parámetros que una densa','No necesita función de pérdida'],ans:0,hint:'Piensa en qué hace el filtro al deslizarse por la imagen.'}
+]});
+
+var ALL=[];W.forEach(function(w,wi){w.L.forEach(function(l,li){l.id=wi+'-'+li;l.wi=wi;l.li=li;ALL.push(l)})});
+var total=ALL.length;
+function isDone(l){return !!S.done[l.id]}
+function isOpen(l){var i=ALL.indexOf(l);return i===0||isDone(l)||isDone(ALL[i-1])}
+function nDone(){return ALL.filter(isDone).length}
+function firstPending(){for(var i=0;i<ALL.length;i++)if(!isDone(ALL[i]))return ALL[i];return null}
+
+/* ---------- vistas ---------- */
+var app=$('#app');
+function top(sub){return '<div class="top"><h1>Aprende jugando IA</h1><span class="pill">'+nDone()+' / '+total+' niveles</span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+nDone()+'"><i style="width:'+(nDone()/total*100)+'%"></i></div>'}
+function map(){
+  S.cur=null;var fp=firstPending();
+  var h=top();
+  if(nDone()===0)h+='<div class="intro"><h2>Bienvenido/a</h2><p>Vas a aprender <b>Redes Neuronales y Aprendizaje Profundo</b> jugando, sin saber nada de antemano. Cada nivel tiene una mini-lección, un juego y una pista si fallas.</p><p><b>No puedes pasar al siguiente nivel hasta superar el actual.</b> Puedes repetir los ya superados cuando quieras. Tu progreso se guarda en este navegador.</p></div>';
+  else if(fp)h+='<div class="intro"><p style="margin:0">Siguiente: <b>'+W[fp.wi].n+' · '+fp.t+'</b></p><div class="row"><button class="btn p" id="cont" type="button">Continuar</button>'+(nDone()>=4?'<button class="btn" id="rev" type="button">Repaso rápido</button>':'')+'</div></div>';
+  else h+='<div class="intro"><h2>¡Has completado todo el temario!</h2><p>Los 37 niveles están superados. Haz un repaso rápido para que se te quede.</p><div class="row"><button class="btn p" id="rev" type="button">Repaso rápido</button></div></div>';
+  W.forEach(function(w,wi){var first=w.L[0],open=isOpen(first),dn=w.L.filter(isDone).length;
+    h+='<section class="world'+(open?'':' lock')+'"><h3>Mundo '+(wi+1)+' · '+w.n+' <small>'+w.cap+' · '+dn+'/'+w.L.length+'</small></h3><p>'+w.d+'</p><div class="nodes">';
+    w.L.forEach(function(l,li){var o=isOpen(l),dd=isDone(l);h+='<button type="button" class="node'+(dd?' done':o?' open':'')+(fp===l?' cur':'')+'" data-id="'+l.id+'" '+(o?'':'disabled')+' aria-label="Nivel '+(li+1)+': '+l.t+(dd?' (superado)':o?'':' (bloqueado)')+'">'+(dd?'✓':o?(li+1):'🔒')+'</button>'});
+    h+='</div></section>'});
+  h+='<div class="foot"><span>Basado en el temario de la asignatura.</span><button id="reset" type="button">Borrar mi progreso</button></div>';
+  app.innerHTML=h;
+  app.querySelectorAll('.node:not(:disabled)').forEach(function(n){n.onclick=function(){play(ALL.filter(function(l){return l.id===n.dataset.id})[0])}});
+  var c=$('#cont');if(c)c.onclick=function(){play(fp)};
+  var rv=$('#rev');if(rv)rv.onclick=review;
+  $('#reset').onclick=function(){if(this.dataset.s==='1'){S.done={};save();map()}else{this.dataset.s='1';this.textContent='Pulsa otra vez para confirmar';}};
+  window.scrollTo(0,0);
+}
+function play(L,rev){
+  S.cur=L;var w=W[L.wi],passed=false,fails=0;
+  var h=top()+'<div class="lv"><div class="lvh"><span class="wtag">Mundo '+(L.wi+1)+' · '+w.n+' · Nivel '+(L.li+1)+' de '+w.L.length+(rev?' · Repaso':'')+'</span><h2>'+L.t+'</h2></div><div class="learn"><b class="l">Antes de jugar</b>'+L.learn+'</div><div class="goal"><b>Objetivo:</b> '+L.goal+'</div><div class="game"></div><div class="fb" id="fb" aria-live="polite"></div><div class="nav"><button class="btn" id="back" type="button">← Mapa</button><button class="btn g" id="next" type="button" hidden>Siguiente →</button></div></div>';
+  app.innerHTML=h;var fb=$('#fb');
+  var C={
+    pass:function(msg){if(passed)return;passed=true;var first=!isDone(L);if(!rev){S.done[L.id]=1;save()}
+      var last=L.li===w.L.length-1&&!rev;
+      fb.className='fb ok';fb.innerHTML='<b class="t">¡Nivel superado!</b>'+(msg?msg+' ':'')+(fails?'Lo has logrado tras '+fails+' intento'+(fails>1?'s':'')+'.':'A la primera.')+(last?'<div class="recap"><b>Lo que ya sabes de este mundo:</b><ul>'+w.recap.map(function(r){return '<li>'+r+'</li>'}).join('')+'</ul></div>':'');
+      var nx=$('#next');nx.hidden=false;var i=ALL.indexOf(L);
+      if(rev){nx.textContent=revQ.length?'Siguiente repaso →':'Terminar repaso →';nx.onclick=function(){nextRev()}}
+      else{var n=ALL[i+1];nx.textContent=n?(n.wi!==L.wi?'Mundo '+(n.wi+2)+' →':'Siguiente nivel →'):'Ver final →';nx.onclick=function(){if(n&&n.wi===L.wi)play(n);else map()};if(!n)nx.onclick=function(){end()};}
+      nx.focus&&nx.focus();$('.top .pill').textContent=nDone()+' / '+total+' niveles';$('.bar i').style.width=(nDone()/total*100)+'%'},
+    fail:function(hint){if(passed)return;fails++;fb.className='fb no';fb.innerHTML='<b class="t">Casi. Prueba otra vez.</b>'+(hint||'')},
+    info:function(m){fb.className='fb info';fb.textContent=m},
+    clear:function(){fb.className='fb';fb.innerHTML=''}
+  };
+  T[L.type]($('.game'),L,C);
+  $('#back').onclick=map;window.scrollTo(0,0);
+}
+var revQ=[];
+function review(){var pool=ALL.filter(function(l){return isDone(l)&&(l.type==='mc'||l.type==='num'||l.type==='multi'||l.type==='match'||l.type==='order')});revQ=shuffle(pool).slice(0,5);nextRev()}
+function nextRev(){if(!revQ.length){map();return}play(revQ.shift(),true)}
+function end(){app.innerHTML=top()+'<div class="lv end"><h2>¡Lo lograste!</h2><p>Has superado los 37 niveles y recorrido todo el temario: descenso por gradiente, autodiferenciación, regresión, clasificación binaria, PyTorch, redes totalmente conectadas y convolucionales.</p><p>Para que se te quede, haz repasos rápidos de vez en cuando.</p><div class="row" style="justify-content:center"><button class="btn p" id="rv" type="button">Repaso rápido</button><button class="btn" id="mp" type="button">Ver el mapa</button></div></div>';$('#rv').onclick=review;$('#mp').onclick=map;window.scrollTo(0,0)}
+window.__G={W:W,ALL:ALL,S:S,play:play,map:map,T:T};
+map();
+})();
+</script>
+
+</html>
